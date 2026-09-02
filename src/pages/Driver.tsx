@@ -448,6 +448,42 @@ const Driver = () => {
               )}
             </Card>
 
+            {activeRide && (
+              <Card className="p-6 shadow-lg border-2 border-secondary/60">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-xl font-bold">Current Ride</h3>
+                  <span className="text-xs px-2 py-1 rounded-full bg-secondary/15 text-secondary font-medium capitalize">
+                    {String(activeRide.status).replace("_", " ")}
+                  </span>
+                </div>
+                <p className="text-sm mb-1"><span className="text-primary">●</span> {activeRide.pickup_location}</p>
+                <p className="text-sm mb-3"><span className="text-secondary">●</span> {activeRide.dropoff_location}</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button size="sm" variant="secondary" onClick={() => navigate(`/ride?id=${activeRide.id}`)}>
+                    Open ride
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button size="sm" variant="destructive">Cancel ride</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Cancel this ride?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          The passenger's request will go back into the pool so another driver can accept it.
+                          Frequent cancellations can affect your rating.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Keep ride</AlertDialogCancel>
+                        <AlertDialogAction onClick={cancelActiveRide}>Yes, cancel</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </Card>
+            )}
+
             <Card className="p-6 shadow-lg">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xl font-bold">Nearby Passenger Requests</h3>
