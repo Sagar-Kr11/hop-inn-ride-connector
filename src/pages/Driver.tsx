@@ -199,7 +199,9 @@ const Driver = () => {
           onRoute,
         };
       });
-      const nearby = rows.filter((r) => r.distanceKm == null || r.distanceKm <= NEARBY_RADIUS_KM);
+      const nearby = rows.filter(
+        (r) => (r.distanceKm == null || r.distanceKm <= NEARBY_RADIUS_KM) && !declinedRef.current.includes(r.id)
+      );
       nearby.sort((a, b) => {
         if (activeRoute) {
           if (a.onRoute !== b.onRoute) return a.onRoute ? -1 : 1;
@@ -216,7 +218,30 @@ const Driver = () => {
     return () => {
       supabase.removeChannel(chan);
     };
-  }, [loc?.lat, loc?.lng, activeRoute?.id]);
+  }, [loc?.lat, loc?.lng, activeRoute?.id, declined]);
+
+  // Load the driver's current accepted (not yet completed) ride
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    const loadActive = async () => {
+      const { data } = await supabase
+        .from("rides")
+        .select("id, pickup_location, dropoff_location, fare, status, ride_type, created_at")
+        .eq("driver_id", userId)
+        .in("status", ["matched", "in_progress"])
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (!cancelled) setActiveRide(data ?? null);
+    };
+    loadActive();
+    const chan = supabase
+      .channel("driver-active-ride")
+      .on("postgres_changes", { event: "*", schema: "public", table: "rides" }, () => loadActive())
+      .subscribe();
+    return () => { cancelled = true; supabase.removeChannel(chan); };
+  }, [userId]);
 
   const acceptRide = async (rideId: string) => {
     if (!driverRow || !userId) return;
@@ -232,6 +257,30 @@ const Driver = () => {
     }
     toast({ title: "Ride accepted", description: "Head to the pickup location." });
     navigate(`/ride?id=${rideId}`);
+  };
+
+  const declineRide = (rideId: string) => {
+    const next = [...declinedRef.current, rideId].slice(-100);
+    localStorage.setItem("hopinn_declined_rides", JSON.stringify(next));
+    setDeclined(next);
+    setRequests((prev) => prev.filter((r) => r.id !== rideId));
+    toast({ title: "Request declined", description: "It won't be shown to you again." });
+  };
+
+  const cancelActiveRide = async () => {
+    if (!activeRide || !userId) return;
+    const { error } = await supabase
+      .from("rides")
+      .update({ driver_id: null, status: "searching" })
+      .eq("id", activeRide.id)
+      .eq("driver_id", userId);
+    if (error) {
+      toast({ title: "Could not cancel", description: error.message, variant: "destructive" });
+      return;
+    }
+    setActiveRide(null);
+    declineRide(activeRide.id);
+    toast({ title: "Ride cancelled", description: "The request is back in the pool for other drivers." });
   };
 
   // Earnings aggregates
