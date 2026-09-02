@@ -24,6 +24,7 @@ type ActiveRoute = {
   name: string;
 };
 const ROUTE_THRESHOLD_KM = 2.5;
+const NEARBY_RADIUS_KM = 10;
 
 const Driver = () => {
   const navigate = useNavigate();
@@ -192,13 +193,14 @@ const Driver = () => {
           onRoute,
         };
       });
-      rows.sort((a, b) => {
+      const nearby = rows.filter((r) => r.distanceKm == null || r.distanceKm <= NEARBY_RADIUS_KM);
+      nearby.sort((a, b) => {
         if (activeRoute) {
           if (a.onRoute !== b.onRoute) return a.onRoute ? -1 : 1;
         }
         return (a.distanceKm ?? 999) - (b.distanceKm ?? 999);
       });
-      setRequests(rows);
+      setRequests(nearby);
     };
     load();
     const chan = supabase
@@ -409,7 +411,9 @@ const Driver = () => {
               </p>
               <div className="space-y-3">
                 {requests.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-6">No open requests right now.</p>
+                  <p className="text-sm text-muted-foreground text-center py-6">
+                    {loc ? `No open requests within ${NEARBY_RADIUS_KM} km of you right now.` : "No open requests right now."}
+                  </p>
                 ) : (
                   requests.map((r) => (
                     <Card key={r.id} className={`p-4 hover:shadow-md transition-shadow ${r.onRoute ? "border-2 border-secondary/60 bg-secondary/5" : ""}`}>
