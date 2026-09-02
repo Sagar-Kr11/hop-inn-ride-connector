@@ -35,6 +35,12 @@ const Driver = () => {
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null);
   const [requests, setRequests] = useState<any[]>([]);
   const [activeRoute, setActiveRoute] = useState<ActiveRoute | null>(null);
+  const [activeRide, setActiveRide] = useState<any>(null);
+  const [declined, setDeclined] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("hopinn_declined_rides") || "[]"); } catch { return []; }
+  });
+  const declinedRef = useRef<string[]>(declined);
+  declinedRef.current = declined;
   const watchIdRef = useRef<number | null>(null);
   const lastPushRef = useRef<number>(0);
 
