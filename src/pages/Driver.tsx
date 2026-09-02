@@ -245,41 +245,58 @@ const Driver = () => {
 
   const acceptRide = async (rideId: string) => {
     if (!driverRow || !userId) return;
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("rides")
       .update({ driver_id: userId, status: "matched" })
       .eq("id", rideId)
       .eq("status", "searching")
-      .is("driver_id", null);
-    if (error) {
-      toast({ title: "Could not accept", description: error.message, variant: "destructive" });
+      .is("driver_id", null)
+      .select("id");
+    if (error || !data?.length) {
+      toast({
+        title: "Could not accept",
+        description: error?.message ?? "Another driver already took this ride.",
+        variant: "destructive",
+      });
+      setRequests((prev) => prev.filter((r) => r.id !== rideId));
       return;
     }
     toast({ title: "Ride accepted", description: "Head to the pickup location." });
     navigate(`/ride?id=${rideId}`);
   };
 
-  const declineRide = (rideId: string) => {
+  const hideRide = (rideId: string) => {
     const next = [...declinedRef.current, rideId].slice(-100);
     localStorage.setItem("hopinn_declined_rides", JSON.stringify(next));
+    declinedRef.current = next;
     setDeclined(next);
     setRequests((prev) => prev.filter((r) => r.id !== rideId));
+  };
+
+  const declineRide = (rideId: string) => {
+    hideRide(rideId);
     toast({ title: "Request declined", description: "It won't be shown to you again." });
   };
 
   const cancelActiveRide = async () => {
     if (!activeRide || !userId) return;
-    const { error } = await supabase
+    const rideId = activeRide.id;
+    const { data, error } = await supabase
       .from("rides")
       .update({ driver_id: null, status: "searching" })
-      .eq("id", activeRide.id)
-      .eq("driver_id", userId);
-    if (error) {
-      toast({ title: "Could not cancel", description: error.message, variant: "destructive" });
+      .eq("id", rideId)
+      .eq("driver_id", userId)
+      .select("id");
+    if (error || !data?.length) {
+      toast({
+        title: "Could not cancel",
+        description: error?.message ?? "This ride is no longer assigned to you.",
+        variant: "destructive",
+      });
       return;
     }
     setActiveRide(null);
-    declineRide(activeRide.id);
+    hideRide(rideId);
     toast({ title: "Ride cancelled", description: "The request is back in the pool for other drivers." });
   };
 
