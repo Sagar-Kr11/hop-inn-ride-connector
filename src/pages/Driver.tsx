@@ -411,7 +411,9 @@ const Driver = () => {
               </p>
               <div className="space-y-3">
                 {requests.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-6">No open requests right now.</p>
+                  <p className="text-sm text-muted-foreground text-center py-6">
+                    {loc ? `No open requests within ${NEARBY_RADIUS_KM} km of you right now.` : "No open requests right now."}
+                  </p>
                 ) : (
                   requests.map((r) => (
                     <Card key={r.id} className={`p-4 hover:shadow-md transition-shadow ${r.onRoute ? "border-2 border-secondary/60 bg-secondary/5" : ""}`}>
