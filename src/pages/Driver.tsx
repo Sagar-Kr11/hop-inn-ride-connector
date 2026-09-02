@@ -200,7 +200,7 @@ const Driver = () => {
         }
         return (a.distanceKm ?? 999) - (b.distanceKm ?? 999);
       });
-      setRequests(rows);
+      setRequests(nearby);
     };
     load();
     const chan = supabase
