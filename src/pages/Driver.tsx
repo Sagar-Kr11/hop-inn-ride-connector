@@ -24,6 +24,7 @@ type ActiveRoute = {
   name: string;
 };
 const ROUTE_THRESHOLD_KM = 2.5;
+const NEARBY_RADIUS_KM = 10;
 
 const Driver = () => {
   const navigate = useNavigate();
