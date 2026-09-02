@@ -193,7 +193,8 @@ const Driver = () => {
           onRoute,
         };
       });
-      rows.sort((a, b) => {
+      const nearby = rows.filter((r) => r.distanceKm == null || r.distanceKm <= NEARBY_RADIUS_KM);
+      nearby.sort((a, b) => {
         if (activeRoute) {
           if (a.onRoute !== b.onRoute) return a.onRoute ? -1 : 1;
         }
