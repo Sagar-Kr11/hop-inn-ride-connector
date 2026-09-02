@@ -494,7 +494,10 @@ const Driver = () => {
                             <IndianRupee className="h-5 w-5" />
                             <span>{r.fare ?? "—"}</span>
                           </div>
-                          <Button size="sm" variant="secondary" onClick={() => acceptRide(r.id)}>Accept</Button>
+                          <div className="flex flex-col gap-2">
+                            <Button size="sm" variant="secondary" onClick={() => acceptRide(r.id)}>Accept</Button>
+                            <Button size="sm" variant="outline" onClick={() => declineRide(r.id)}>Decline</Button>
+                          </div>
                         </div>
                       </div>
                     </Card>
