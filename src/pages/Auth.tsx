@@ -261,6 +261,7 @@ const Auth = () => {
       }
       console.error("[Auth] drivers insert failed", dErr);
       setRegistering(false);
+      setDriverNotice(dErr.message);
       toast({ title: "Registration failed", description: dErr.message, variant: "destructive" });
       return;
     }
@@ -293,8 +294,7 @@ const Auth = () => {
       return;
     }
 
-    // Additive role; unique(user_id, role) means we ignore duplicate errors
-    await supabase.from("user_roles").insert({ user_id: session.user.id, role: "driver" });
+    // The database marks the account as a driver when the drivers row is created.
     setHasDriverRow(true);
     setRegistering(false);
     console.log("[Auth] confirmed; navigating to", driverNext);
@@ -330,7 +330,27 @@ const Auth = () => {
             </TabsList>
 
             <TabsContent value="passenger" className="space-y-4">
-              {session?.user ? (
+              {session?.user && hasDriverRow ? (
+                <div className="space-y-3">
+                  <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+                    <strong>{session.user.email ?? session.user.phone ?? "This account"}</strong> is registered as a driver.
+                    Driver and passenger accounts are kept separate — sign in with a different account to book rides.
+                  </div>
+                  <Button className="w-full" size="lg" onClick={() => navigate("/driver", { replace: true })}>
+                    Go to Driver Dashboard
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="w-full"
+                    onClick={async () => {
+                      await supabase.auth.signOut();
+                      setHasDriverRow(null);
+                    }}
+                  >
+                    Use a different account
+                  </Button>
+                </div>
+              ) : session?.user ? (
                 <div className="space-y-3">
                   <div className="rounded-lg bg-primary/10 p-3 text-sm">
                     Signed in as <strong>{session.user.email ?? session.user.phone ?? "your account"}</strong>.
