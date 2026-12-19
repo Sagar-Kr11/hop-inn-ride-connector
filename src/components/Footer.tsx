@@ -4,12 +4,8 @@ const cityNames = [
   "INDORE", "BHOPAL", "PUNE", "NAGPUR", "JAIPUR", "SURAT", "AHMEDABAD", "LUCKNOW",
 ];
 
-// 👇 EDIT THESE URLs to link your social media accounts
 const socialLinks = {
   email: "hello@hopinn.in",
-  twitter: "https://twitter.com/your-handle",
-  instagram: "https://instagram.com/your-handle",
-  linkedin: "https://linkedin.com/company/your-page",
 };
 
 const Footer = () => {
@@ -38,7 +34,7 @@ const Footer = () => {
           {/* Brand */}
           <div>
             <h3 className="text-2xl font-black tracking-tight mb-4">HOP-INN</h3>
-            <p className="text-background/50 text-sm italic leading-relaxed max-w-xs">
+            <p className="text-background/80 text-sm italic leading-relaxed max-w-xs">
               Shared auto transit for Indian cities. Pool-first, cost-split, eco-efficient urban mobility built for the streets.
             </p>
           </div>
@@ -46,20 +42,23 @@ const Footer = () => {
           {/* Navigate */}
           <div>
             <h4 className="text-sm font-bold tracking-widest text-primary mb-6">NAVIGATE</h4>
-            <nav className="space-y-4">
-              <Link to="/" className="block text-sm text-background/60 hover:text-background transition-colors tracking-wide uppercase">
+            <nav aria-label="Footer navigation" className="space-y-4">
+              <Link to="/" className="block text-sm text-background/80 hover:text-background transition-colors tracking-wide uppercase">
                 Home
               </Link>
-              <Link to="/booking" className="block text-sm text-background/60 hover:text-background transition-colors tracking-wide uppercase">
-                Riders
+              <Link to="/booking" className="block text-sm text-background/80 hover:text-background transition-colors tracking-wide uppercase">
+                Book a Ride
               </Link>
-              <Link to="/driver" className="block text-sm text-background/60 hover:text-background transition-colors tracking-wide uppercase">
-                Drivers
+              <Link to="/auth?tab=driver&intent=register&next=/driver" className="block text-sm text-background/80 hover:text-background transition-colors tracking-wide uppercase">
+                Driver Registration
               </Link>
-              <Link to="/events" className="block text-sm text-background/60 hover:text-background transition-colors tracking-wide uppercase">
+              <Link to="/driver" className="block text-sm text-background/80 hover:text-background transition-colors tracking-wide uppercase">
+                Driver Dashboard
+              </Link>
+              <Link to="/events" className="block text-sm text-background/80 hover:text-background transition-colors tracking-wide uppercase">
                 Events
               </Link>
-              <Link to="/safety" className="block text-sm text-background/60 hover:text-background transition-colors tracking-wide uppercase">
+              <Link to="/about" className="block text-sm text-background/80 hover:text-background transition-colors tracking-wide uppercase">
                 About
               </Link>
             </nav>
@@ -70,36 +69,13 @@ const Footer = () => {
             <h4 className="text-sm font-bold tracking-widest text-primary mb-6">CONNECT</h4>
             <a
               href={`mailto:${socialLinks.email}`}
-              className="block text-sm text-background/60 hover:text-background transition-colors mb-6"
+              className="block text-sm text-background/80 hover:text-background transition-colors mb-6"
             >
               {socialLinks.email}
             </a>
-            <div className="flex gap-6">
-              <a
-                href={socialLinks.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-background/60 hover:text-background transition-colors tracking-wide uppercase"
-              >
-                Twitter
-              </a>
-              <a
-                href={socialLinks.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-background/60 hover:text-background transition-colors tracking-wide uppercase"
-              >
-                Instagram
-              </a>
-              <a
-                href={socialLinks.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-background/60 hover:text-background transition-colors tracking-wide uppercase"
-              >
-                LinkedIn
-              </a>
-            </div>
+            <a href="https://hop-inn-ride-buddy.lovable.app/" className="block break-words text-sm text-background/80 hover:text-background underline underline-offset-4">
+              hop-inn-ride-buddy.lovable.app
+            </a>
           </div>
         </div>
       </div>
@@ -107,15 +83,15 @@ const Footer = () => {
       {/* Bottom Bar */}
       <div className="border-t border-background/10">
         <div className="container px-4 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-background/40 tracking-wide">© HOP-INN 2026</p>
-          <div className="flex gap-8">
-            <a href="#" className="text-xs text-background/40 hover:text-background transition-colors tracking-wide uppercase">
-              Privacy
-            </a>
-            <a href="#" className="text-xs text-background/40 hover:text-background transition-colors tracking-wide uppercase">
-              Terms
-            </a>
-            <Link to="/safety" className="text-xs text-background/40 hover:text-background transition-colors tracking-wide uppercase">
+          <p className="text-xs text-background/80 tracking-wide">© HOP-INN 2026</p>
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
+            <Link to="/privacy" className="text-xs text-background/80 hover:text-background transition-colors tracking-wide uppercase">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="text-xs text-background/80 hover:text-background transition-colors tracking-wide uppercase">
+              Terms of Service
+            </Link>
+            <Link to="/safety" className="text-xs text-background/80 hover:text-background transition-colors tracking-wide uppercase">
               Safety
             </Link>
           </div>

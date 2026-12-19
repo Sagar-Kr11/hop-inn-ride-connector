@@ -34,7 +34,7 @@ const Home = () => {
               width={1920}
               height={1080}
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
+            <div className="absolute inset-0 bg-background/90 md:bg-transparent md:bg-gradient-to-r md:from-background md:via-background/80 md:to-transparent" />
           </div>
 
           {/* Hero content */}
@@ -45,7 +45,7 @@ const Home = () => {
               </div>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
                 Your Ride,{" "}
-                <span className="text-primary underline decoration-primary underline-offset-4">
+                <span className="text-foreground underline decoration-primary underline-offset-4">
                   Your Way
                 </span>
               </h1>
@@ -59,7 +59,7 @@ const Home = () => {
                     Book a Ride
                   </Button>
                 </Link>
-                <Link to="/auth?tab=driver&next=/driver">
+                <Link to="/auth?tab=driver&intent=register&next=/driver">
                   <Button variant="charcoal" size="lg" className="text-base font-semibold px-8">
                     Drive with Us
                   </Button>
@@ -175,7 +175,7 @@ const Home = () => {
             Ready to Hop In?
           </h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Join thousands of riders saving money and reducing traffic. Book your first shared auto ride today.
+            Be part of Hop-Inn's early community. Explore shared auto rides and local events as we grow.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link to="/booking">

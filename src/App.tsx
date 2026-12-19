@@ -15,6 +15,7 @@ import History from "./pages/History";
 import Ride from "./pages/Ride";
 import OAuthConsent from "./pages/OAuthConsent";
 import NotFound from "./pages/NotFound";
+import Index from "./pages/Index";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,9 @@ const App = () => (
           <Route path="/events" element={<Events />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/safety" element={<Safety />} />
+          <Route path="/about" element={<Index page="about" />} />
+          <Route path="/privacy" element={<Index page="privacy" />} />
+          <Route path="/terms" element={<Index page="terms" />} />
           <Route path="/history" element={<History />} />
           <Route path="/ride" element={<Ride />} />
           <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
