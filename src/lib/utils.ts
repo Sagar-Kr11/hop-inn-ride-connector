@@ -68,3 +68,31 @@ export function pointToSegmentKm(
   return Math.hypot(P.x - cx, P.y - cy);
 }
 
+
+export const PILOT_CITIES = {
+  Bhopal: { lat: 23.2599, lng: 77.4126 },
+  Pune: { lat: 18.5204, lng: 73.8567 },
+};
+export interface PilotEvent {
+  id: string; name: string; description?: string; city: string; category: string;
+  location_name: string; location_latitude: number; location_longitude: number;
+  event_date: string; end_time: string; provider: string; external_event_id?: string;
+  ticket_url?: string; status: 'draft' | 'published' | 'cancelled'; last_verified_at?: string;
+}
+export function approvedTicketUrl(raw?: string): string | null {
+  try { const url = new URL(raw ?? ''); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null; } catch { return null; }
+}
+export function canRequestEvent(event: PilotEvent, now = Date.now()): boolean {
+  return event.status === 'published' && Date.parse(event.event_date) > now && !!event.last_verified_at;
+}
+export function eventBookingHref(event: PilotEvent): string {
+  const start = new Date(Date.parse(event.event_date) - 60 * 60 * 1000).toISOString();
+  const end = new Date(Date.parse(event.event_date) - 30 * 60 * 1000).toISOString();
+  return `/booking?${new URLSearchParams({ event_id: event.id, city: event.city, pickup_start: start, pickup_end: end })}`;
+}
+export function indiaDateTime(value: string): string {
+  return new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+}
+export function isRideConfirmed(ride: { driver_id?: string; seat_number?: number; status?: string }): boolean {
+  return !!ride.driver_id && Number.isInteger(ride.seat_number) && ride.seat_number > 0 && ['matched', 'in_progress'].includes(ride.status ?? '');
+}

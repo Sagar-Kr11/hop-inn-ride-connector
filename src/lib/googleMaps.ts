@@ -7,7 +7,7 @@ export const loadGoogleMaps = () => {
     return Promise.reject(new Error("Google Maps can only load in the browser"));
   }
 
-  if ((window as any).google?.maps) return Promise.resolve();
+  if ((window as any).google?.maps?.Map) return Promise.resolve();
   if (googleMapsLoaderPromise) return googleMapsLoaderPromise;
 
   const key = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY;
@@ -25,7 +25,7 @@ export const loadGoogleMaps = () => {
 
     const script = document.createElement("script");
     script.dataset.hopinnGoogleMaps = "true";
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&loading=async&callback=${CALLBACK_NAME}${channel ? `&channel=${channel}` : ""}`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&language=en&region=IN&loading=async&callback=${CALLBACK_NAME}${channel ? `&channel=${channel}` : ""}`;
     script.async = true;
     script.defer = true;
     script.onerror = () => reject(new Error("Failed to load Google Maps"));
