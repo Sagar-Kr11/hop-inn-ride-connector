@@ -83,7 +83,8 @@ export function approvedTicketUrl(raw?: string): string | null {
   try { const url = new URL(raw ?? ''); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null; } catch { return null; }
 }
 export function canRequestEvent(event: PilotEvent, now = Date.now()): boolean {
-  return event.status === 'published' && Date.parse(event.event_date) > now && !!event.last_verified_at;
+  const verified = Date.parse(event.last_verified_at ?? '');
+  return event.status === 'published' && Date.parse(event.event_date) > now && Number.isFinite(verified) && verified <= now;
 }
 export function eventBookingHref(event: PilotEvent): string {
   const start = new Date(Date.parse(event.event_date) - 60 * 60 * 1000).toISOString();

@@ -19,7 +19,7 @@ const Booking = () => {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const eventId = params.get("event_id");
-  const city = params.get("city") in PILOT_CITIES ? params.get("city") as keyof typeof PILOT_CITIES : "Bhopal";
+  const city = Object.prototype.hasOwnProperty.call(PILOT_CITIES, params.get("city")) ? params.get("city") as keyof typeof PILOT_CITIES : "Bhopal";
   const [rideType, setRideType] = useState<"solo" | "shared_route" | "shared_event">(eventId ? "shared_event" : "shared_route");
   const [pickup, setPickup] = useState("");
   const [pickupCoords, setPickupCoords] = useState<LatLng | null>(null);

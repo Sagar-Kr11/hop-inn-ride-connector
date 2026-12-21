@@ -15,7 +15,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
-import { haversineKm, pointToSegmentKm } from "@/lib/utils";
+import { canRequestEvent, type PilotEvent, haversineKm, pointToSegmentKm } from "@/lib/utils";
 
 type ActiveRoute = {
   id: string;
@@ -330,7 +330,7 @@ const Driver = () => {
         .order("event_date", { ascending: true })
         .limit(3);
       if (error) throw error;
-      return data;
+      return (data ?? []).filter(e => canRequestEvent(e as unknown as PilotEvent));
     },
   });
 
@@ -347,10 +347,10 @@ const Driver = () => {
       return;
     }
     const d = data as any;
-    toast({ title: "🚨 SOS sent", description: `Notified ${d.sms_sent}/${d.contacts_total} contacts.` });
+    toast({ title: "Contact alert recorded", description: `SMS provider accepted ${d.sms_sent}/${d.contacts_total} messages. Delivery is not confirmed.` });
   };
 
-  const mapCenter = loc || { lat: 18.5204, lng: 73.8567 };
+  const mapCenter = loc || { lat: 23.2599, lng: 77.4126 };
   const mapMarkers = [
     ...(loc ? [{ ...loc, label: "🛺", title: "You" }] : []),
     ...requests.slice(0, 8).map((r) => ({
@@ -393,7 +393,7 @@ const Driver = () => {
                 <AlertDialogTrigger asChild>
                   <Button variant="destructive" size="lg" className="font-bold shadow-lg animate-pulse">
                     <AlertTriangle className="h-5 w-5" />
-                    SOS Alert
+                    Alert my contacts
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
@@ -403,7 +403,7 @@ const Driver = () => {
                       Send Emergency Alert?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      This will alert your emergency contacts via SMS with your live location. Use only in a real emergency.
+                      Call 112 first in an emergency. This requests SMS to saved contacts; delivery and location are not guaranteed.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -602,7 +602,7 @@ const Driver = () => {
                         <p className="text-xs font-semibold text-primary">
                           {format(new Date(event.event_date), "MMM dd")}
                         </p>
-                        <p className="text-xs text-muted-foreground">High Demand</p>
+                        <p className="text-xs text-muted-foreground">Local event</p>
                       </div>
                     </div>
                   ))}

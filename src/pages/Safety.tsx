@@ -94,7 +94,8 @@ const Safety = () => {
       return;
     }
     // Replace strategy: delete existing then insert
-    await supabase.from("emergency_contacts").delete().eq("user_id", userId);
+    const { error: deleteError } = await supabase.from("emergency_contacts").delete().eq("user_id", userId);
+    if (deleteError) { setSaving(false); toast({ title: "Save failed", description: deleteError.message, variant: "destructive" }); return; }
     if (rows.length > 0) {
       const { error } = await supabase.from("emergency_contacts").insert(rows);
       if (error) {
@@ -140,8 +141,8 @@ const Safety = () => {
       return;
     }
     toast({
-      title: "🚨 SOS sent",
-      description: `Logged. Notified ${d.sms_sent}/${d.contacts_total} contact${d.contacts_total === 1 ? "" : "s"}.`,
+      title: "Contact alert recorded",
+      description: `SMS provider accepted ${d.sms_sent}/${d.contacts_total} messages. Delivery is not confirmed.`,
     });
   };
 
@@ -155,27 +156,28 @@ const Safety = () => {
           </div>
           <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight mb-4">Your Safety Matters</h1>
           <p className="text-sm md:text-base text-muted-foreground max-w-xl mx-auto">
-            Hop-Inn keeps riders and drivers safe with instant SOS, verified drivers, and live trip sharing.
+            In an emergency, call 112 first. Contact alerts are separate and do not guarantee delivery or emergency assistance.
           </p>
         </div>
 
+        <Card className="p-6 mb-6 border-2 border-destructive/50"><h2 className="text-2xl font-bold mb-3">Need emergency help?</h2><Button asChild variant="destructive" size="lg"><a href="tel:112">Call 112</a></Button><p className="mt-3 text-sm text-muted-foreground">National emergency number. Do not wait for a contact alert.</p></Card>
         <Card className="p-8 mb-8 border-2 border-destructive/50 shadow-lg">
           <div className="text-center space-y-4">
             <h2 className="text-2xl font-bold text-destructive flex items-center justify-center gap-2">
               <AlertCircle className="h-8 w-8" />
-              Emergency SOS
+              Alert my contacts
             </h2>
             <p className="text-muted-foreground max-w-md mx-auto">
-              Press to alert your emergency contacts with your live location.
+              Ask Hop-Inn to send an SMS to saved contacts with your location, if available.
             </p>
             <Button
               onClick={handleSOS}
               disabled={triggering}
-              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground h-20 w-20 rounded-full text-xl font-bold shadow-lg"
+              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground h-14 px-6 rounded-xl text-lg font-bold shadow-lg"
             >
-              {triggering ? <Loader2 className="h-6 w-6 animate-spin" /> : "SOS"}
+              {triggering ? <Loader2 className="h-6 w-6 animate-spin" /> : "Alert my contacts"}
             </Button>
-            <p className="text-sm text-muted-foreground">Tap once • Contacts notified via SMS</p>
+            <p className="text-sm text-muted-foreground">SMS delivery is not guaranteed. This is not an emergency-service call.</p>
           </div>
         </Card>
 
@@ -188,8 +190,8 @@ const Safety = () => {
                   <MapPin className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg mb-2">Live Trip Tracking</h3>
-                  <p className="text-sm text-muted-foreground">Real-time driver location on your ride map, updated live.</p>
+                  <h3 className="font-semibold text-lg mb-2">Ride location</h3>
+                  <p className="text-sm text-muted-foreground">Your ride map may show the assigned driver’s latest available location. It is not live sharing with contacts.</p>
                 </div>
               </div>
             </Card>
@@ -199,8 +201,8 @@ const Safety = () => {
                   <Users className="h-6 w-6 text-secondary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg mb-2">Verified Drivers</h3>
-                  <p className="text-sm text-muted-foreground">Vehicle & permit numbers verified. Ratings from real rides.</p>
+                  <h3 className="font-semibold text-lg mb-2">Driver details</h3>
+                  <p className="text-sm text-muted-foreground">Vehicle and permit details are submitted by drivers. Approval controls are not connected yet.</p>
                 </div>
               </div>
             </Card>
@@ -210,8 +212,8 @@ const Safety = () => {
                   <Phone className="h-6 w-6 text-accent" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg mb-2">One-tap SMS Alerts</h3>
-                  <p className="text-sm text-muted-foreground">SOS pings every contact via Twilio SMS with your live coordinates.</p>
+                  <h3 className="font-semibold text-lg mb-2">Contact alert requests</h3>
+                  <p className="text-sm text-muted-foreground">Requests an SMS to saved contacts. Location may be unavailable and messages may fail.</p>
                 </div>
               </div>
             </Card>
@@ -222,7 +224,7 @@ const Safety = () => {
                 </div>
                 <div>
                   <h3 className="font-semibold text-lg mb-2">SOS Log</h3>
-                  <p className="text-sm text-muted-foreground">Every SOS is logged server-side, even if SMS delivery fails.</p>
+                  <p className="text-sm text-muted-foreground">A successful alert request records an alert. A failed request may not be recorded.</p>
                 </div>
               </div>
             </Card>
@@ -233,19 +235,21 @@ const Safety = () => {
             <Card className="p-6">
               <h3 className="font-semibold text-lg mb-4">Your Trusted Contacts</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Add up to 3 emergency contacts who will receive an SMS when you press SOS.
+                Add up to 3 emergency contacts for contact alert requests. SMS delivery is not guaranteed.
               </p>
               <div className="space-y-4">
                 {contacts.map((c, i) => (
                   <div key={i} className="space-y-2 pt-2 border-t border-border first:border-0 first:pt-0">
-                    <Label>Contact {i + 1} Name</Label>
+                    <Label htmlFor={`contact-name-${i}`}>Contact {i + 1} Name</Label>
                     <Input
+                      id={`contact-name-${i}`}
                       placeholder="Name"
                       value={c.name}
                       onChange={(e) => updateContact(i, "name", e.target.value)}
                     />
-                    <Label>Contact {i + 1} Phone</Label>
+                    <Label htmlFor={`contact-phone-${i}`}>Contact {i + 1} Phone</Label>
                     <Input
+                      id={`contact-phone-${i}`}
                       type="tel"
                       placeholder="9876543210 or +919876543210"
                       value={c.phone_number}

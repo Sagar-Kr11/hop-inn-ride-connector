@@ -31,6 +31,7 @@ const App = () => (
           <Route path="/driver" element={<Driver />} />
           <Route path="/driver/route" element={<DriverRoute />} />
           <Route path="/events" element={<Events />} />
+          <Route path="/admin/events" element={<Events admin />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/safety" element={<Safety />} />
           <Route path="/about" element={<Index page="about" />} />

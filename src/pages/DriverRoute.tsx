@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
 type LatLng = { lat: number; lng: number };
-const PUNE: LatLng = { lat: 18.5204, lng: 73.8567 };
+const BHOPAL: LatLng = { lat: 23.2599, lng: 77.4126 };
 
 const DriverRoute = () => {
   const navigate = useNavigate();
@@ -108,7 +108,7 @@ const DriverRoute = () => {
     ...(startCoords ? [{ ...startCoords, label: "A", title: "Route start" }] : []),
     ...(endCoords ? [{ ...endCoords, label: "B", title: "Route end" }] : []),
   ];
-  const center = startCoords || endCoords || PUNE;
+  const center = startCoords || endCoords || BHOPAL;
 
   return (
     <div className="min-h-screen bg-background">
@@ -141,8 +141,8 @@ const DriverRoute = () => {
                   <Label className="text-sm font-medium mb-2 block">Start point</Label>
                   <PlaceAutocomplete
                     value={startText}
-                    onChange={setStartText}
-                    onSelect={(p) => p.lat && p.lng && setStartCoords({ lat: p.lat, lng: p.lng })}
+                    onChange={(v) => { setStartText(v); setStartCoords(null); }}
+                    onSelect={(p) => Number.isFinite(p.lat) && Number.isFinite(p.lng) && setStartCoords({ lat: p.lat, lng: p.lng })}
                     placeholder="Where do you start?"
                     icon={<MapPin className="absolute left-3 top-3.5 h-5 w-5 text-primary z-10 pointer-events-none" />}
                     bias={{ lat: center.lat, lng: center.lng }}
@@ -152,8 +152,8 @@ const DriverRoute = () => {
                   <Label className="text-sm font-medium mb-2 block">End point</Label>
                   <PlaceAutocomplete
                     value={endText}
-                    onChange={setEndText}
-                    onSelect={(p) => p.lat && p.lng && setEndCoords({ lat: p.lat, lng: p.lng })}
+                    onChange={(v) => { setEndText(v); setEndCoords(null); }}
+                    onSelect={(p) => Number.isFinite(p.lat) && Number.isFinite(p.lng) && setEndCoords({ lat: p.lat, lng: p.lng })}
                     placeholder="Where do you usually end?"
                     icon={<Navigation className="absolute left-3 top-3.5 h-5 w-5 text-secondary z-10 pointer-events-none" />}
                     bias={{ lat: center.lat, lng: center.lng }}

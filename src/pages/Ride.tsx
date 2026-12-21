@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import GoogleMap from "@/components/GoogleMap";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { isRideConfirmed } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 
 const Ride = () => {
@@ -98,8 +99,8 @@ const Ride = () => {
     }
     const d = data as any;
     toast({
-      title: "🚨 SOS sent",
-      description: `Alert logged. ${d.sms_sent}/${d.contacts_total} contacts notified.`,
+      title: "Contact alert recorded",
+      description: `SMS provider accepted ${d.sms_sent}/${d.contacts_total} messages. Delivery is not confirmed.`,
     });
   };
 
@@ -119,7 +120,7 @@ const Ride = () => {
       ? { lat: Number(driver.current_latitude), lng: Number(driver.current_longitude) }
       : ride
         ? { lat: Number(ride.pickup_latitude), lng: Number(ride.pickup_longitude) }
-        : { lat: 18.5204, lng: 73.8567 };
+        : { lat: 23.2599, lng: 77.4126 };
 
   const markers: { lat: number; lng: number; label?: string; title?: string }[] = [];
   if (ride) {
@@ -136,6 +137,7 @@ const Ride = () => {
   }
 
   const status = ride?.status ?? "loading";
+  const confirmation = !ride ? "Loading ride…" : ride.status === "searching" && !ride.driver_id ? "Ride requested. Waiting for a driver." : isRideConfirmed(ride) ? "Driver and seat recorded." : ["cancelled", "completed"].includes(ride.status) ? `Ride ${ride.status}.` : "Driver assigned; seat confirmation is still pending.";
 
   return (
     <div className="min-h-screen bg-background">
@@ -145,12 +147,13 @@ const Ride = () => {
           <div className="lg:col-span-2">
             <Card className="p-4 shadow-lg mb-4">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold">Live Tracking</h2>
+                <h2 className="text-xl font-bold">Ride location</h2>
                 <span className="flex items-center gap-2 text-sm text-secondary capitalize">
                   <div className="h-2 w-2 rounded-full bg-secondary animate-pulse" />
                   {status.replace("_", " ")}
                 </span>
               </div>
+              <p role="status" className="mb-4 text-sm">{confirmation}</p>
               <GoogleMap className="h-[500px]" center={mapCenter} zoom={14} markers={markers} />
             </Card>
 
@@ -200,22 +203,22 @@ const Ride = () => {
                         <span className="text-xs">Call</span>
                       </Button>
                     </a>
-                    <Button variant="secondary" className="flex-col h-auto py-3">
+                    <Button disabled variant="secondary" className="flex-col h-auto py-3">
                       <MessageCircle className="h-5 w-5 mb-1" />
-                      <span className="text-xs">Chat</span>
+                      <span className="text-xs">Chat unavailable</span>
                     </Button>
                   </div>
 
-                  <Button variant="outline" className="w-full">
+                  <Button disabled variant="outline" className="w-full">
                     <Share2 className="mr-2 h-4 w-4" />
-                    Share Trip
+                    Live sharing unavailable
                   </Button>
                 </>
               ) : (
                 <div className="text-center py-6">
                   <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary mb-3" />
-                  <p className="font-semibold">Looking for a driver…</p>
-                  <p className="text-sm text-muted-foreground mt-1">We'll notify you as soon as one accepts.</p>
+                  <p className="font-semibold">{confirmation}</p>
+                  <p className="text-sm text-muted-foreground mt-1">A request does not guarantee a driver, seat or fare.</p>
                 </div>
               )}
             </Card>
@@ -242,7 +245,8 @@ const Ride = () => {
               <div className="text-center space-y-3">
                 <Shield className="h-10 w-10 text-destructive mx-auto" />
                 <h3 className="font-semibold">Safety First</h3>
-                <p className="text-sm text-muted-foreground">Emergency contacts will be alerted with your live location.</p>
+                <p className="text-sm text-muted-foreground">Call 112 first. Contact alerts do not guarantee delivery or emergency assistance.</p>
+                <Button asChild variant="destructive" className="w-full"><a href="tel:112">Call 112</a></Button>
                 <Button
                   variant="destructive"
                   className="w-full font-bold"
@@ -251,7 +255,7 @@ const Ride = () => {
                   disabled={triggering}
                 >
                   {triggering && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Emergency SOS
+                  Alert my contacts
                 </Button>
               </div>
             </Card>
