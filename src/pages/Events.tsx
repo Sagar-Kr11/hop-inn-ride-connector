@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Header from "@/components/Header";
+import EventManager from "@/components/EventManager";
 import eventIllustration from "@/assets/event-festival.jpg";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -23,14 +24,10 @@ const Events = ({ admin = false }: { admin?: boolean }) => {
     if (error) throw error;
     return !!data;
   }});
-  const events = useQuery({ queryKey: ["events", city, date, admin], enabled: !admin || access.data === true, retry: false, queryFn: async () => {
-    // Legacy rows have no publication fields: never present them as approved pilot listings.
-    let query = supabase.from("events").select("*").order("event_date").order("id").limit(100);
-    if (!admin) query = query.gte("event_date", new Date().toISOString());
-    const { data, error } = await query;
+  const events = useQuery({ queryKey: ["events", city, date, admin], enabled: !admin, retry: false, queryFn: async () => {
+    const { data, error } = await supabase.from("events").select("*").eq("status", "published").eq("city", city).gte("event_date", new Date().toISOString()).order("event_date").order("id").limit(100);
     if (error) throw error;
     const rows = (data ?? []) as unknown as PilotEvent[];
-    if (admin) return rows;
     return rows.filter(e => canRequestEvent(e) && e.city === city && (!date || new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(e.event_date)) === date));
   }});
   return <div className="min-h-screen bg-background"><Header />
@@ -41,8 +38,7 @@ const Events = ({ admin = false }: { admin?: boolean }) => {
     <main className="container px-4 py-10 max-w-5xl space-y-8">
       {admin ? <>
         {access.isPending ? <p role="status">Checking administrator access…</p> : access.isError ? <p role="alert">Could not check access. Please try again.</p> : !access.data ? <Card className="p-6"><h2 className="text-xl font-bold mb-3">Administrator access required</h2><p className="mb-4">Sign in with an account assigned the administrator role by the owner.</p><Button asChild><Link to="/auth?next=/admin/events">Sign in</Link></Button></Card> : <>
-          <Card className="p-6 border-primary/30"><h2 className="text-xl font-bold mb-3">Publication controls not connected yet</h2><p>Lovable Cloud could not apply the required event fields and permissions. Adding, editing and publishing are unavailable until that change succeeds. Existing examples below are not approved pilot listings.</p><Button disabled className="mt-4">Add Event — not connected</Button></Card>
-          {events.isPending ? <p role="status">Loading events…</p> : events.isError ? <p role="alert">Could not load event records.</p> : <div className="space-y-3">{events.data.map(e => <Card key={e.id} className="p-4 flex flex-wrap justify-between gap-3"><div><h3 className="font-semibold">{e.name}</h3><p className="text-sm text-muted-foreground">{e.location_name} · {indiaDateTime(e.event_date)} IST</p></div><Badge variant="outline">{e.status ?? "Legacy — unapproved"}</Badge></Card>)}</div>}
+          <EventManager />
         </>}
         <Button asChild variant="outline"><Link to="/events">Browse public events</Link></Button>
       </> : <>

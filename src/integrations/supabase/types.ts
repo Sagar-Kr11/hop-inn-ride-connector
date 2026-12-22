@@ -140,40 +140,58 @@ export type Database = {
       events: {
         Row: {
           category: string | null
+          city: string | null
           created_at: string
           description: string | null
+          end_time: string | null
           event_date: string
           id: string
           image_url: string | null
+          last_verified_at: string | null
           location_latitude: number
           location_longitude: number
           location_name: string
           name: string
+          provider: string | null
+          status: string
+          ticket_url: string | null
         }
         ComputedFields: never
         Insert: {
           category?: string | null
+          city?: string | null
           created_at?: string
           description?: string | null
+          end_time?: string | null
           event_date: string
           id?: string
           image_url?: string | null
+          last_verified_at?: string | null
           location_latitude: number
           location_longitude: number
           location_name: string
           name: string
+          provider?: string | null
+          status?: string
+          ticket_url?: string | null
         }
         Update: {
           category?: string | null
+          city?: string | null
           created_at?: string
           description?: string | null
+          end_time?: string | null
           event_date?: string
           id?: string
           image_url?: string | null
+          last_verified_at?: string | null
           location_latitude?: number
           location_longitude?: number
           location_name?: string
           name?: string
+          provider?: string | null
+          status?: string
+          ticket_url?: string | null
         }
         Relationships: []
       }
