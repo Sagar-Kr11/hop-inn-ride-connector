@@ -5,4 +5,4 @@
 - [ ] Apply event publication/verification fields and permissions, event request windows/seats and server-side driver approval. Blocked: Lovable Cloud migration connection has no stored password; tool never ran SQL.
 - [ ] Connect event Add/Edit/Publish and event ride requests after the required migration succeeds.
 - [ ] Owner checks: live Places in preview, admin assignment/MFA, SMS login session creation, OTP/SOS limits, location retention and Google consent branding.
-- [ ] Finish preview checks and tests without live transactions.
+- [x] Preview checked: Bhopal coordinate fallback, honest search error, event empty/error states, signed-out admin/dashboard access, Call 112 and contact alerts. Ticket/venue/cancelled checks used non-personal fixtures only. Eleven rule tests passed; no live transactions.

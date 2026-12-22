@@ -387,8 +387,10 @@ const Driver = () => {
               <p className="text-muted-foreground">
                 {driverRow ? `Vehicle ${driverRow.vehicle_number}` : "Loading…"}
               </p>
+              <p className="text-sm text-muted-foreground mt-2">Pilot ride acceptance is unavailable until server-side driver approval controls are connected.</p>
             </div>
             <div className="flex items-center gap-4">
+              <Button asChild variant="destructive"><a href="tel:112">Call 112</a></Button>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="destructive" size="lg" className="font-bold shadow-lg animate-pulse">
@@ -548,7 +550,7 @@ const Driver = () => {
                             <span>{r.fare ?? "—"}</span>
                           </div>
                           <div className="flex flex-col gap-2">
-                            <Button size="sm" variant="secondary" onClick={() => acceptRide(r.id)}>Accept</Button>
+                            <Button size="sm" variant="secondary" disabled title="Pilot driver approval controls are not connected yet">Accept — not connected</Button>
                             <Button size="sm" variant="outline" onClick={() => declineRide(r.id)}>Decline</Button>
                           </div>
                         </div>
