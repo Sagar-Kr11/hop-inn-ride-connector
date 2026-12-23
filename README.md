@@ -1,22 +1,36 @@
 # Hop-Inn
 
-A shared auto-rickshaw booking web app for urban India. Passengers and drivers get matched by **route** (shared corridor) or by **event** (shared destination), reducing cost, wait time, and empty seats. Built mobile-first with live location tracking, an AI ride assistant, and an SOS safety system.
+A mobile-first shared auto-rickshaw web app with separate passenger and driver flows and manually managed local events. The current pilot defaults to Bhopal, with Pune also selectable.
 
----
+## Documentation
 
-## Tech Stack
+- [Architecture](ARCHITECTURE.md) — authoritative system design, data model, access controls, integrations and pilot limitations.
+- [Project rules](AGENTS.md) — constraints for developers and AI agents.
+- [Roadmap](roadmap.md) — current pilot work and outstanding checks.
 
-| Layer | Technology |
-|-------|------------|
-| Frontend | React 18, Vite 5, TypeScript 5 |
-| Styling | Tailwind CSS v3, shadcn/ui components |
-| Routing & State | react-router-dom, @tanstack/react-query |
-| Backend / Auth / DB | Lovable Cloud (managed Supabase: Postgres, Auth, Edge Functions, Realtime) |
-| Maps | Google Maps Platform — Maps JS API, Places API (New), geolocation |
-| SMS | Twilio Programmable Messaging (OTP + SOS alerts) |
-| AI | Lovable AI Gateway → `google/gemini-2.5-flash` (ride assistant) |
+## Current scope
 
----
+- Passenger pickup/destination selection using Places or map/coordinate pins, and non-event ride requests.
+- Driver login, vehicle registration, saved routes and nearby-request dashboard.
+- Administrator-managed draft, published and cancelled events at `/admin/events`.
+- Call 112, emergency-contact management and contact-alert attempts.
+- General AI ride guidance and OAuth-aware MCP read tools.
+
+A ride request is not a confirmed driver, seat or fare. Pilot driver acceptance and event ride submission remain disabled pending server approval/window/seat controls. Phone-code verification does not yet create a login session. No in-app payments, ticket purchases, chat or live trip-sharing service is provided.
+
+## Tech stack
+
+React 18 · TypeScript 5 · Vite 5 · Tailwind CSS v3 · shadcn/ui · React Router v6 · TanStack Query v5 · Lovable Cloud PostgreSQL/Auth/Realtime/Edge Functions · Google Maps/Places · Twilio · Lovable AI Gateway · Vitest.
+
+## Local development
+
+```sh
+bun install
+bun run dev
+bun run test --maxWorkers=2
+```
+
+Lovable provides the connected Cloud environment. Keep private credentials in Cloud secrets, never in source or documentation. Preview and the published app share the same Cloud instance; avoid test writes to real user data or live SMS/ride actions.
 
 ## How This Was Built
 
@@ -34,45 +48,5 @@ Sagar's actual contributions include:
 - **Curating real product data**: selecting and verifying genuine events (festivals, movie releases) rather than using placeholder data.
 - **QA and iteration**: testing every feature end-to-end after each change and reporting exact failures back for fixes, rather than accepting first-pass implementations.
 
----
 
-## Changelog
-
-### 1. Initial schema design
-Designed a Supabase PostgreSQL schema with `profiles`, `user_roles`, `drivers`, `rides`, `ride_passengers`, `events`, `emergency_contacts`, and `driver_routes`. Enabled PostGIS for geospatial data, added Row Level Security (RLS) policies, and implemented a `has_role()` SECURITY DEFINER function for role checks.
-
-### 2. OTP-based phone auth
-Built `send-otp` and `verify-otp` Edge Functions. OTPs are generated, persisted in `otp_codes`, and sent via Twilio SMS. Verified codes mark the row as consumed and enforce expiry and attempt limits.
-
-### 3. Google OAuth login
-Integrated Google OAuth via Lovable Cloud Auth. On first signup, a profile row and default role are created automatically, and driver signup adds the `driver` role while preserving any existing passenger role.
-
-### 4. Location autocomplete
-Integrated Google Places API (New) for pickup and destination autocomplete, including a debugging fix for a `locationBias` parameter shape mismatch between REST and JS SDK conventions.
-
-### 5. Real-time ride booking and matching
-The Booking page creates real `rides` rows. Supabase Realtime subscriptions notify passengers of status changes. Fare is estimated using Haversine distance between pickup and drop coordinates.
-
-### 6. Driver dashboard wired to real data
-Drivers can go online/offline, which updates their status and begins throttled geolocation writes. Nearby ride requests are queried from the database, and earnings are aggregated from completed rides.
-
-### 7. Functional SOS safety system
-Users can save emergency contacts in Safety settings. The `trigger-sos` Edge Function sends Twilio SMS alerts to saved contacts and logs the event to `sos_events`. Fixed a session-hydration timing bug that caused false "not logged in" redirects when pressing SOS after OAuth login.
-
-### 8. Driver signup and vehicle registration
-Added a Google OAuth-based driver signup flow with a vehicle and permit registration step that writes to the `drivers` table and assigns the `driver` role.
-
-### 9. Real event data seeding
-Seeded genuine festivals (Ganesh Chaturthi, Independence Day) and current movie releases at real Pune cinema locations. Fixed a timezone-offset bug where movie showtimes were stored as UTC and displayed incorrectly in IST.
-
-### 10. UI/UX design pass
-Applied restrained color usage: yellow reserved for primary actions, green reserved for success/online status. Added a custom muted Google Maps style so yellow markers pop. Improved card spacing, elevation hierarchy, and typography contrast. Removed placeholder content including fake app-store badges and an AI-generated phone mockup.
-
----
-
-## Known Limitations
-
-- **Matching**: Geospatial matching currently uses simple Haversine distance rather than full PostGIS routing, so it is suitable for demo scale but would need optimization for production load.
-- **Events**: Events are manually curated seed data, not pulled from a live ticketing or district-events API.
-- **Payments**: No payment gateway integration yet — fare estimation is displayed but not charged.
-- **Testing**: Automated test coverage is limited to the auth-related Edge Functions; frontend and integration tests are minimal.
+The contribution history above describes earlier development; consult [ARCHITECTURE.md](ARCHITECTURE.md) for current behavior and limitations.
