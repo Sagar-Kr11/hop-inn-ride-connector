@@ -1,6 +1,6 @@
 # Hop-Inn
 
-A mobile-first shared auto-rickshaw web app with separate passenger and driver flows and manually managed local events. The current pilot defaults to Bhopal, with Pune also selectable.
+Hop-Inn is a responsive web application modernizing the Indian autorickshaw ecosystem. Designed around high-density urban transit, Hop-Inn enables commuters to book and share autos along common travel corridors and to major city events. It features separate passenger and driver portals, live map tracking, verified event ride requests, and direct emergency safety tools.
 
 ## Documentation
 
