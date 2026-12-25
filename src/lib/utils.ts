@@ -21,24 +21,6 @@ export function haversineKm(
 }
 
 /**
- * Simple fare estimate for Hop-Inn.
- * - Solo: base ₹15 + ₹3/km
- * - Shared (route/event): same total split across expected co-passengers (default 3)
- */
-export function estimateFare(
-  distanceKm: number,
-  rideType: "solo" | "shared_route" | "shared_event",
-  expectedPassengers = 3,
-): number {
-  const base = 15;
-  const perKm = 3;
-  const total = base + Math.max(0, distanceKm) * perKm;
-  if (rideType === "solo") return Math.round(total);
-  const share = total / Math.max(1, expectedPassengers);
-  return Math.max(10, Math.round(share));
-}
-
-/**
  * Approx distance in km from a point P to the line segment A->B, using an
  * equirectangular projection around A. Good enough for city-scale route matching
  * (a few km error at worst); avoids pulling in PostGIS/turf.

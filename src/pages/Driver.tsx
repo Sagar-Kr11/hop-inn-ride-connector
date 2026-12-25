@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Power, Route, IndianRupee, Users, TrendingUp, MapPin, Calendar, ArrowRight, AlertTriangle, Phone, Shield, Loader2 } from "lucide-react";
+import { Route, IndianRupee, TrendingUp, MapPin, Calendar, ArrowRight, AlertTriangle, Phone, Shield, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";

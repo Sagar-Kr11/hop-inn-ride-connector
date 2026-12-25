@@ -148,7 +148,7 @@ Ride/driver screens subscribe to database changes for refresh/tracking. Realtime
 
 `isRideConfirmed` requires a driver, a positive integer `seat_number` and matched/in-progress status. The live `rides` schema currently has **no `seat_number` column**, so seat-based confirmation is not complete.
 
-Distances use numeric coordinates and app-side helpers. PostGIS is absent from the queried extension list; do not reinstall it in `public`. The legacy fare-estimate helper remains in `utils.ts` but is not an approved pilot fare or the current booking quote.
+Distances use numeric coordinates and app-side helpers. PostGIS is absent from the queried extension list; do not reinstall it in `public`. No fare-estimate helper exists; the pilot shows no fare quote.
 
 ## 7. Identity and server integrations
 
